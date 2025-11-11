@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Tarik Tambang PAIBP</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: #f7f7f7;
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      padding: 10px;
+      color: #333;
+      background: #fff;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    #fullscreenBtn {
+      position: absolute;
+      right: 20px;
+      top: 10px;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: #333;
+    }
+
+    /* --- Area Tarik Tambang --- */
+    .tug-section {
+      position: relative;
+      width: 100%;
+      height: 30vh; /* dikurangi agar tidak terlalu tinggi */
+      background: linear-gradient(to bottom, #fff, #e0e0e0);
+      overflow: hidden;
+    }
+
+    .center-line {
+      position: absolute;
+      width: 6px;
+      height: 40px;
+      background: black;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 4px;
+      z-index: 5;
+    }
+
+    .rope {
+      position: absolute;
+      height: 8px;
+      background: linear-gradient(90deg, #8b4513, #b5651d);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 4px;
+      transition: transform 0.3s ease;
+      animation: ropeWave 1.5s ease-in-out infinite alternate;
+      z-index: 6;
+    }
+
+    @keyframes ropeWave {
+      0% { transform: translate(-50%, -50%) rotate(1deg); }
+      100% { transform: translate(-50%, -50%) rotate(-1deg); }
+    }
+
+    .player {
+      position: absolute;
+      top: 41%;
+      transform: translateY(-55%);
+      width: 84px; /* 70% ukuran semula */
+      transition: left 0.3s ease;
+      z-index: 4;
+    }
+
+    #playerBlue { left: calc(50% - 180px); }
+    #playerRed { left: calc(50% + 100px); }
+
+    /* --- Area Soal --- */
+    .question-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 90%;
+      margin: 10px auto 0;
+      gap: 2%;
+    }
+
+    .team {
+      width: 48%;
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 15px; /* memberi jarak antara soal dan pilihan */
+      z-index: 3;
+      min-height: 230px;
+    }
+
+    .team.blue { border: 5px solid #2196F3; }
+    .team.red { border: 5px solid #f44336; }
+
+    .question {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      font-size: 1rem;
+      border: 2px solid #bbb;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.25s;
+      text-align: left;
+      background: #fafafa;
+    }
+
+    .options button:hover {
+      transform: scale(1.03);
+    }
+
+    .blue .options button:hover { background: #2196F3; color: white; }
+    .red .options button:hover { background: #f44336; color: white; }
+
+    /* --- Modal Menang --- */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 25px 50px;
+      border-radius: 15px;
+      text-align: center;
+      position: relative;
+      z-index: 1010;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .modal-content h2 { 
+      margin-bottom: 10px; 
+      color: #222;
+      font-size: 1.8rem;
+    }
+
+    #confetti {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 1005;
+    }
+
+    @media (max-width: 992px) {
+      .question-section {
+        flex-direction: column;
+        align-items: center;
+      }
+      .team { width: 90%; margin-bottom: 20px; }
+      .tug-section { height: 25vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    🏆 Game Tarik Tambang PAIBP 🏆
+    <i id="fullscreenBtn" class="fas fa-expand"></i>
+  </header>
+
+  <!-- Area Tarik Tambang -->
+  <div class="tug-section">
+    <div class="center-line"></div>
+    <div class="rope" id="rope"></div>
+    <img src="playerblue.png" id="playerBlue" class="player" alt="Blue Player">
+    <img src="playerred.png" id="playerRed" class="player" alt="Red Player">
+  </div>
+
+  <!-- Area Soal -->
+  <div class="question-section">
+    <div class="team blue">
+      <h2 style="text-align:center;color:#2196F3;">Kelompok Biru</h2>
+      <div class="question" id="questionBlue">Memuat soal...</div>
+      <div class="options" id="optionsBlue"></div>
+    </div>
+
+    <div class="team red">
+      <h2 style="text-align:center;color:#f44336;">Kelompok Merah</h2>
+      <div class="question" id="questionRed">Memuat soal...</div>
+      <div class="options" id="optionsRed"></div>
+    </div>
+  </div>
+
+  <!-- Modal Menang -->
+  <div class="modal" id="winModal">
+    <div id="confetti"></div>
+    <div class="modal-content">
+      <h2 id="winnerText"></h2>
+      <p>Selamat! Pertahankan semangat belajarmu!</p>
+    </div>
+  </div>
+
+  <script>
+    let allQuestions = [];
+    let indexBlue = 0;
+    let indexRed = 1;
+    let ropeShift = 0;
+    const rope = document.getElementById("rope");
+    const playerBlue = document.getElementById("playerBlue");
+    const playerRed = document.getElementById("playerRed");
+    const winModal = document.getElementById("winModal");
+    const winnerText = document.getElementById("winnerText");
+    let confettiAnim = null;
+
+    async function loadQuestions() {
+      const res = await fetch("questions.json");
+      allQuestions = await res.json();
+      shuffleArray(allQuestions);
+      showQuestion("Blue");
+      showQuestion("Red");
+      updatePositions();
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function showQuestion(team) {
+      let qIndex = team === "Blue" ? indexBlue : indexRed;
+      const qData = allQuestions[qIndex];
+      const qDiv = document.getElementById("question" + team);
+      const optDiv = document.getElementById("options" + team);
+      qDiv.textContent = qData.q;
+      optDiv.innerHTML = "";
+      qData.choices.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => handleAnswer(team, i + 1, qData.ans);
+        optDiv.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(team, selected, correct) {
+      enterFullscreen();
+      const isCorrect = selected === correct;
+      ropeShift += isCorrect ? (team === "Blue" ? -10 : 10) : (team === "Blue" ? 10 : -10);
+      updatePositions();
+      checkWin();
+
+      if (team === "Blue") indexBlue = (indexBlue + 2) % allQuestions.length;
+      else indexRed = (indexRed + 2) % allQuestions.length;
+      showQuestion(team);
+    }
+
+    function updatePositions() {
+      const ropeWidth = 260; // tali lebih pendek
+      rope.style.width = ropeWidth + "px";
+      rope.style.left = `calc(50% + ${ropeShift}px)`;
+      playerBlue.style.left = `calc(50% - 160px + ${ropeShift}px)`;
+      playerRed.style.left = `calc(50% + 80px + ${ropeShift}px)`;
+    }
+
+    function checkWin() {
+      const center = window.innerWidth / 2;
+      const blueRight = playerBlue.getBoundingClientRect().right;
+      const redLeft = playerRed.getBoundingClientRect().left;
+
+      if (blueRight >= center - 5) declareWinner("Merah");
+      else if (redLeft <= center + 5) declareWinner("Biru");
+    }
+
+    function declareWinner(team) {
+      winnerText.textContent = `Kelompok ${team} Menang! 🎉`;
+      winModal.style.display = "flex";
+
+      if (!confettiAnim) {
+        confettiAnim = lottie.loadAnimation({
+          container: document.getElementById("confetti"),
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          path: "Confetti.json"
+        });
+      } else {
+        confettiAnim.play();
+      }
+
+      setTimeout(() => {
+        winModal.style.display = "none";
+        confettiAnim.stop();
+        ropeShift = 0;
+        updatePositions();
+        shuffleArray(allQuestions);
+        indexBlue = 0;
+        indexRed = 1;
+        showQuestion("Blue");
+        showQuestion("Red");
+      }, 5000);
+    }
+
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    fullscreenBtn.onclick = toggleFullscreen;
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        fullscreenBtn.classList.replace("fa-expand", "fa-compress");
+      } else {
+        document.exitFullscreen();
+        fullscreenBtn.classList.replace("fa-compress", "fa-expand");
+      }
+    }
+
+    function enterFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        fullscreenBtn.classList.replace("fa-expand", "fa-compress");
+      }
+    }
+
+    loadQuestions();
+  </script>
+</body>
+</html>
